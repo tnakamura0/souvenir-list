@@ -42,7 +42,7 @@ gem "thruster", require: false
 gem "omniauth-google-oauth2"
 gem "omniauth-rails_csrf_protection"
 
-gem "rails-i18n", "~> 8.1.0"
+gem "rails-i18n", "~> 8.1.2"
 
 gem "sentry-ruby"
 gem "sentry-rails"
