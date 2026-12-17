@@ -12,19 +12,23 @@ class WebPushSender
 
   def call
     WebPush.payload_send(**push_options)
+    true
   rescue WebPush::ExpiredSubscription,
          WebPush::InvalidSubscription
     @subscription.destroy!
+    false
   rescue WebPush::ResponseError => e
     Rails.logger.warn(
       "Web Push failed: subscription_id=#{@subscription.id}, " \
       "status=#{e.response.code}"
     )
+    false
   rescue Net::OpenTimeout, Net::ReadTimeout, SocketError => e
     Rails.logger.warn(
       "Web Push network error: subscription_id=#{@subscription.id}, " \
       "error=#{e.class}"
     )
+    false
   end
 
   private

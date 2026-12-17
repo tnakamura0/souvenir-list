@@ -28,7 +28,7 @@ RSpec.describe WebPushSender do
 
   describe ".call" do
     context "送信に成功した場合" do
-      it "正しい引数でWeb Pushを送信する" do
+      it "正しい引数でWeb Pushを送信し、trueを返す" do
         expect(WebPush).to receive(:payload_send).with(
           message: { title:, body: }.to_json,
           endpoint: subscription.endpoint,
@@ -44,7 +44,7 @@ RSpec.describe WebPushSender do
           read_timeout: 5
         )
 
-        send_push
+        expect(send_push).to be true
       end
     end
 
@@ -60,9 +60,11 @@ RSpec.describe WebPushSender do
         )
       end
 
-      it "Subscriptionを削除する" do
+      it "Subscriptionを削除し、falseを返す" do
         expect { send_push }
           .to change(PushSubscription, :count).by(-1)
+
+        expect(send_push).to be false
       end
     end
 
@@ -78,9 +80,11 @@ RSpec.describe WebPushSender do
         )
       end
 
-      it "Subscriptionを削除する" do
+      it "Subscriptionを削除し、falseを返す" do
         expect { send_push }
           .to change(PushSubscription, :count).by(-1)
+
+        expect(send_push).to be false
       end
     end
 
@@ -98,12 +102,14 @@ RSpec.describe WebPushSender do
         )
       end
 
-      it "Subscriptionを削除せずログに記録する" do
+      it "Subscriptionを削除せずログに記録し、falseを返す" do
         expect(Rails.logger).to receive(:warn)
           .with(/status=429/)
 
         expect { send_push }
           .not_to change(PushSubscription, :count)
+
+        expect(send_push).to be false
       end
     end
 
@@ -121,9 +127,11 @@ RSpec.describe WebPushSender do
         )
       end
 
-      it "Subscriptionを削除しない" do
+      it "Subscriptionを削除せず、falseを返す" do
         expect { send_push }
           .not_to change(PushSubscription, :count)
+
+        expect(send_push).to be false
       end
     end
 
@@ -133,12 +141,14 @@ RSpec.describe WebPushSender do
           .and_raise(Net::ReadTimeout)
       end
 
-      it "Subscriptionを削除せずログに記録する" do
+      it "Subscriptionを削除せずログに記録し、falseを返す" do
         expect(Rails.logger).to receive(:warn)
           .with(/Web Push network error/)
 
         expect { send_push }
           .not_to change(PushSubscription, :count)
+
+        expect(send_push).to be false
       end
     end
   end
