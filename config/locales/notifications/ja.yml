@@ -1,0 +1,5 @@
+ja:
+  notifications:
+    return_day_reminder:
+      title: "お土産の買い忘れはありませんか？"
+      body: "%{trip_name}で未購入のお土産が%{count}件あります。"
