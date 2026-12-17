@@ -29,8 +29,8 @@ class SendReturnDayReminderJob < ApplicationJob
     trip.user.push_subscriptions.find_each do |subscription|
       success = WebPushSender.call(
         subscription: subscription,
-        title: "お土産の買い忘れはありませんか？",
-        body: "#{trip.name}で未購入のお土産が#{unpurchase_count}件あります。"
+        title: I18n.t("notifications.return_day_reminder.title"),
+        body: I18n.t("notifications.return_day_reminder.body", trip_name: trip.name, count: unpurchase_count)
       )
 
       sent = true if success
