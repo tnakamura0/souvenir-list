@@ -42,7 +42,7 @@ gem "thruster", require: false
 gem "omniauth-google-oauth2"
 gem "omniauth-rails_csrf_protection"
 
-gem "rails-i18n", "~> 8.1.0"
+gem "rails-i18n", "~> 8.1.2"
 
 gem "sentry-ruby"
 gem "sentry-rails"
@@ -75,7 +75,11 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+
+  # TODO: Chrome 158対応版がリリースされたらRubyGems版に戻す
+  # https://github.com/teamcapybara/capybara/pull/2868
+  gem "capybara", github: "teamcapybara/capybara", ref: "0a1a87b"
+
   gem "selenium-webdriver"
 
   gem "simplecov", require: false
