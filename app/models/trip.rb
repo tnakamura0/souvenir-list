@@ -3,6 +3,7 @@ class Trip < ApplicationRecord
 
   has_many :trip_recipients, dependent: :destroy
   has_many :recipients, through: :trip_recipients
+  has_many :souvenirs, through: :tri_recipients
 
   validates :name, presence: true
   validates :destination, presence: true
