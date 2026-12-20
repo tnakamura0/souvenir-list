@@ -22,7 +22,9 @@ Rails.application.routes.draw do
   delete "logout", to: "sessions#destroy"
 
   resources :trips, only: %i[index new create show edit update destroy] do
-    resources :trip_recipients, only: %i[new create update destroy]
+    resources :trip_recipients, only: %i[new create update destroy] do
+      resources :souvenirs, only: %i[create update destroy]
+    end
   end
   resources :recipients, only: %i[index new create show edit update destroy]
   resources :tags, only: %i[index create edit update destroy]
