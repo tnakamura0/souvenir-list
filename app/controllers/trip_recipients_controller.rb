@@ -27,8 +27,14 @@ class TripRecipientsController < ApplicationController
       return
     end
 
-    recipients.each do |recipient|
-      @trip.trip_recipients.find_or_create_by!(recipient:)
+    ActiveRecord::Base.transaction do
+      recipients.each do |recipient|
+        trip_recipient = @trip.trip_recipients.find_or_initialize_by(recipient:)
+        next if trip_recipient.persisted?
+
+        trip_recipient.save!
+        trip_recipient.souvenirs.create!
+      end
     end
 
     redirect_to trip_path(@trip), notice: t(".success")
