@@ -115,6 +115,7 @@ ja:
           display: お土産
           edit: お土産名を修正
           remove: お土産を削除
+          unnamed: 名前未設定のお土産
           remove_dialog:
             title: "%{souvenir_name} を削除しますか？"
       progress:

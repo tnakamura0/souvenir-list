@@ -3,6 +3,12 @@ class SouvenirsController < ApplicationController
   before_action :set_souvenir, only: %i[update destroy]
 
   def create
+    # DBレベルでnilが許容されているので、コントローラーで入力を確認する
+    if souvenir_params[:name].blank?
+      redirect_to trip_path(@trip), alert: t(".require_input_name"), status: :see_other
+      return
+    end
+
     @souvenir = @trip_recipient.souvenirs.build(souvenir_params)
     if @souvenir.save
       redirect_to trip_path(@trip), notice: t(".success"), status: :see_other
@@ -12,6 +18,13 @@ class SouvenirsController < ApplicationController
   end
 
   def update
+    # updateアクションはcreateアクションとは違って、お土産名だけでなく購入状況の更新にも使う
+    # そのため、名前のパラメータが送信されていること（名前を更新するリクエストであること）も確認する
+    if souvenir_params.key?(:name) && souvenir_params[:name].blank?
+      redirect_to trip_path(@trip), alert: t(".require_input_name"), status: :see_other
+      return
+    end
+
     if @souvenir.update(souvenir_params)
       redirect_to trip_path(@trip), status: :see_other
     else

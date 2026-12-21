@@ -45,7 +45,10 @@
   </div>
 
   <%= render "shared/delete_confirmation_dialog",
-      title: t("trips.show.recipients.souvenir.remove_dialog.title", souvenir_name: souvenir.name),
+      title: t(
+        "trips.show.recipients.souvenir.remove_dialog.title",
+        souvenir_name: souvenir.name.presence || t("trips.show.recipients/souvenir.unnamed")
+      ),
       message: "",
       action_text: t("common.delete_action"),
       delete_path: trip_trip_recipient_souvenir_path(trip_recipient.trip, trip_recipient, souvenir),
