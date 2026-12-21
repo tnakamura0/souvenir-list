@@ -1,3 +1,8 @@
+<% souvenirs = trip_recipient.souvenirs.to_a %>
+<%# お土産が1つだけであり、かつ名前がない場合 → single_unnamed_souvenir== true %>
+<%# お土産を登録している場合 → single_unnamed_souvenir== false %>
+<% single_unnamed_souvenir = souvenirs.one? && souvenirs.first.name.blank? %>
+
 <div id="<%= dom_id(trip_recipient) %>" class="card p-4" data-controller="modal">
   <div class="flex items-center justify-between gap-4">
     <div class="min-w-0 flex-1">
@@ -7,101 +12,57 @@
             show_link: true,
             show_memo: false
           ) %>
+    </div>
 
-      <% if trip_recipient.souvenir_name.present? %>
+    <div class="flex shrink-0 items-center gap-1">
+      <% if single_unnamed_souvenir %>
+        <%= render "souvenirs/purchase_button", trip_recipient:, souvenir: souvenirs.first %>
+      <% end %>
+
+      <%# 新規お土産追加モーダル %>
+      <%= render "trip_recipients/souvenir_modal",
+                  title: t("trips.show.recipients.souvenir.title"),
+                  trip_recipient: trip_recipient,
+                  souvenir: single_unnamed_souvenir ? souvenirs.first : Souvenir.new %>
+
+      <%# ケバブメニューと削除ダイアログ %>
+      <%# お土産を渡す相手用 %>
+      <%= render "trip_recipients/kebab_menu", trip_recipient: %>
+    </div>
+  </div>
+
+  <%# お土産一覧表示 %>
+  <% unless single_unnamed_souvenir %>
+    <% trip_recipient.souvenirs.each do |souvenir| %>
+      <div
+        class="flex items-center justify-between"
+        data-controller="modal"
+      >
         <div class="mt-2 flex min-w-0 items-center gap-1.5 text-sm text-text-secondary">
           <span class="material-symbols-rounded shrink-0 text-primary text-[18px]!">
             shopping_bag
           </span>
           <span class="truncate font-medium">
-            <%= trip_recipient.souvenir_name %>
+            <%= souvenir.name %>
           </span>
         </div>
-      <% end %>
-    </div>
 
-    <div class="flex shrink-0 items-center gap-1">
-      <%= button_to trip_trip_recipient_path(trip_recipient.trip, trip_recipient),
-                    method: :patch,
-                    params: {
-                      trip_recipient: {
-                        purchased: !trip_recipient.purchased?
-                      }
-                    },
-                    class: class_names(
-                      "inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm transition-colors",
-                      {
-                        "text-primary" => trip_recipient.purchased?,
-                        "text-text-secondary hover:text-primary" => !trip_recipient.purchased?
-                      }
-                    ) do %>
-        <span class="material-symbols-rounded text-[20px]!">
-          <%= trip_recipient.purchased? ? "check_circle" : "radio_button_unchecked" %>
-        </span>
+        <div class="flex shrink-0 items-center gap-1">
+          <div>
+            <%= render "souvenirs/purchase_button", trip_recipient:, souvenir: %>
+          </div>
 
-        <span>
-          <%= trip_recipient.purchased? ?
-                t("trips.show.recipients.purchased") :
-                t("trips.show.recipients.not_purchased") %>
-        </span>
-      <% end %>
-
-      <%# ケバブメニューと削除ダイアログ %>
-      <div
-        class="relative"
-        data-controller="kebab-menu"
-        data-action="click@window->kebab-menu#closeOnOutside"
-      >
-        <button
-          type="button"
-          class="
-            inline-flex items-center justify-center
-            rounded-lg p-2
-            text-text-muted
-            transition-colors
-            hover:text-text-primary
-          "
-          data-action="click->kebab-menu#toggle"
-        >
-          <span class="material-symbols-rounded">more_vert</span>
-
-          <span class="sr-only">
-            <%= t("common.open_menu") %>
-          </span>
-        </button>
-
-        <div
-          class="absolute right-0 top-full z-20 mt-1 hidden w-40 rounded-lg border border-border bg-surface p-1 shadow-lg"
-          data-kebab-menu-target="menu"
-        >
-          <button
-            type="button"
-            class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-hover"
-            data-action="click->kebab-menu#close click->modal#open"
-            data-modal-dialog-param="souvenir"
-          >
-            <%= t("trips.show.recipients.menu.add_souvenir") %>
-          </button>
-
-          <button
-            type="button"
-            data-action="kebab-menu#close modal#open"
-            data-modal-dialog-param="delete"
-            class="w-full rounded-md px-3 py-2 text-left text-sm text-danger hover:bg-danger-soft"
-          >
-            <%= t("trips.show.recipients.remove") %>
-          </button>
+          <%# ケバブメニューと削除ダイアログ %>
+          <%# 個別のお土産用 %>
+          <%= render "souvenirs/kebab_menu", trip_recipient:, souvenir: %>
         </div>
 
-        <%= render "shared/delete_confirmation_dialog",
-            title: t("trips.show.recipients.remove_dialog.title", recipient_name: trip_recipient.recipient.name),
-            message: "",
-            action_text: t("trips.show.recipients.remove"),
-            delete_path: trip_trip_recipient_path(trip_recipient.trip, trip_recipient),
-            form_data: {} %>
+        <%# お土産名編集モーダル %>
+        <%= render "trip_recipients/souvenir_modal",
+                    title: t("trips.show.recipients.souvenir.edit"),
+                    trip_recipient: trip_recipient,
+                    souvenir: %>
       </div>
-    </div>
-  </div>
-
-  <%= render "trip_recipients/souvenir_modal", trip_recipient: trip_recipient %>
+    <% end %>
+  <% end %>
 </div>

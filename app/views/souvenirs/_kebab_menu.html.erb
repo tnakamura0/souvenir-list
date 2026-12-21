@@ -1,0 +1,53 @@
+<div
+  class="relative"
+  data-controller="kebab-menu"
+  data-action="click@window->kebab-menu#closeOnOutside"
+>
+  <button
+    type="button"
+    class="
+      inline-flex items-center justify-center
+      rounded-lg p-2
+      text-text-muted
+      transition-colors
+      hover:text-text-primary
+    "
+    data-action="click->kebab-menu#toggle"
+  >
+    <span class="material-symbols-rounded">more_vert</span>
+
+    <span class="sr-only">
+      <%= t("common.open_menu") %>
+    </span>
+  </button>
+
+  <div
+    class="absolute right-0 top-full z-20 mt-1 hidden w-40 rounded-lg border border-border bg-surface p-1 shadow-lg"
+    data-kebab-menu-target="menu"
+  >
+    <button
+      type="button"
+      class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-hover"
+      data-action="click->kebab-menu#close click->modal#open"
+      data-modal-dialog-param="souvenir"
+    >
+      <%= t("trips.show.recipients.souvenir.edit") %>
+    </button>
+
+    <button
+      type="button"
+      data-action="kebab-menu#close modal#open"
+      data-modal-dialog-param="delete"
+      class="w-full rounded-md px-3 py-2 text-left text-sm text-danger hover:bg-danger-soft"
+    >
+      <%= t("trips.show.recipients.souvenir.remove") %>
+    </button>
+  </div>
+
+  <%= render "shared/delete_confirmation_dialog",
+      title: t("trips.show.recipients.souvenir.remove_dialog.title", souvenir_name: souvenir.name),
+      message: "",
+      action_text: t("common.delete_action"),
+      delete_path: trip_trip_recipient_souvenir_path(trip_recipient.trip, trip_recipient, souvenir),
+      form_data: {} %>
+</div>

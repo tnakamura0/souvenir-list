@@ -106,13 +106,17 @@ ja:
         remove_dialog:
           title: "%{recipient_name} をこの旅行から外しますか？"
         menu:
-          add_souvenir: お土産を入力
+          add_souvenir: お土産を追加
         souvenir:
-          title: お土産を入力
+          title: 新しいお土産を追加
           label: 品目名
           placeholder: 例：東京ばな奈
           submit: 保存
           display: お土産
+          edit: お土産名を修正
+          remove: お土産を削除
+          remove_dialog:
+            title: "%{souvenir_name} を削除しますか？"
       progress:
         title: 購入進捗
         completed: 全員分購入完了！
