@@ -26,7 +26,10 @@ class SouvenirsController < ApplicationController
     end
 
     if @souvenir.update(souvenir_params)
-      redirect_to trip_path(@trip), status: :see_other
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to trip_path(@trip), status: :see_other }
+      end
     else
       redirect_to trip_path(@trip), alert: t(".failure"), status: :see_other
     end

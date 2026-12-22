@@ -36,11 +36,11 @@
     </div>
 
     <%# 進捗バー %>
-    <% if @trip.total_count > 0 %>
-      <div id="trip_progress">
+    <div id="trip_progress">
+      <% if @trip.total_count > 0 %>
         <%= render "trips/progress", trip: @trip %>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   </div>
 
   <%# お土産リスト %>

@@ -120,8 +120,8 @@ ja:
             title: "%{souvenir_name} を削除しますか？"
       progress:
         title: 購入進捗
-        completed: 全員分購入完了！
-        purchased: "%{purchased_count} / %{total_count} 件購入済み"
+        completed: 購入完了！
+        purchased: "%{total_count}件中%{purchased_count}件購入済み"
     edit:
       title: 旅行を編集
       description: 旅行の情報を編集できます。
