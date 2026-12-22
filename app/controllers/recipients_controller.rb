@@ -27,12 +27,13 @@ class RecipientsController < ApplicationController
 
   def show
     @recipient = current_user.recipients.find(params[:id])
-    @souvenir_history = @recipient.trip_recipients
+    @souvenir_history = @recipient.souvenirs
                                   .where(purchased: true)
-                                  .where.not(souvenir_name: [ nil, "" ])
-                                  .joins(:trip)
-                                  .includes(:trip)
+                                  .where.not(name: [ nil, "" ])
+                                  .joins(trip_recipient: :trip)
+                                  .preload(trip_recipient: :trip)
                                   .order("trips.departure_date DESC")
+                                  .group_by { |souvenir| souvenir.trip_recipient.trip }
   end
 
   def edit

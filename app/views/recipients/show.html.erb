@@ -1,3 +1,4 @@
+<%# app/views/recipients/show.html.erb %>
 <div class="mb-6">
   <%= link_to recipients_path, class: "back-link" do %>
     <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
@@ -101,12 +102,12 @@
 
   <% if @souvenir_history.present? %>
     <div class="space-y-3">
-      <% @souvenir_history.each do |trip_recipient| %>
+      <% @souvenir_history.each do |trip, souvenirs| %>
         <article class="card p-5 md:p-6">
           <div class="mb-4">
-            <%= link_to trip_path(trip_recipient.trip),
+            <%= link_to trip_path(trip),
                         class: "group inline-flex items-center gap-1 font-semibold transition-colors hover:text-primary" do %>
-              <span><%= trip_recipient.trip.name %></span>
+              <span><%= trip.name %></span>
               <span class="material-symbols-rounded text-lg text-text-muted transition-colors group-hover:text-primary"
                     aria-hidden="true">
                 chevron_right
@@ -118,12 +119,12 @@
                 <span class="material-symbols-rounded text-[20px]!" aria-hidden="true">
                   location_on
                 </span>
-                <%= trip_recipient.trip.destination %>
+                <%= trip.destination %>
               </p>
 
               <p class="mt-1 flex items-center gap-1.5">
                 <span class="material-symbols-rounded text-[20px]!" aria-hidden="true">calendar_today</span>
-                <%= l(trip_recipient.trip.departure_date) %> 〜 <%= l(trip_recipient.trip.return_date) %>
+                <%= l(trip.departure_date) %> 〜 <%= l(trip.return_date) %>
               </p>
             </div>
           </div>
@@ -133,13 +134,17 @@
               <%= t(".souvenir_list.souvenir") %>
             </p>
 
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-rounded text-primary" aria-hidden="true">
-                shopping_bag
-              </span>
-              <p class="font-medium">
-                <%= trip_recipient.souvenir_name %>
-              </p>
+            <div class="space-y-2">
+              <% souvenirs.each do |souvenir| %>
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-rounded text-primary" aria-hidden="true">
+                    shopping_bag
+                  </span>
+                  <p class="font-medium">
+                    <%= souvenir.name %>
+                  </p>
+                </div>
+              <% end %>
             </div>
           </div>
         </article>

@@ -315,7 +315,8 @@ RSpec.describe "Recipients", type: :request do
 
       it "購入済みかつ品目名があるお土産履歴を表示する" do
         trip = create(:trip, user:)
-        create(:trip_recipient, trip:, recipient:, purchased: true, souvenir_name: "東京ばな奈")
+        trip_recipient = create(:trip_recipient, trip:, recipient:)
+        create(:souvenir, trip_recipient:, purchased: true, name: "東京ばな奈")
 
         get recipient_path(recipient)
 
@@ -339,20 +340,30 @@ RSpec.describe "Recipients", type: :request do
           return_date: Date.new(2026, 8, 3)
         )
 
-        create(
+        old_trip_recipient = create(
           :trip_recipient,
           trip: old_trip,
-          recipient:,
-          purchased: true,
-          souvenir_name: "古いお土産"
+          recipient:
+        )
+
+        new_trip_recipient = create(
+          :trip_recipient,
+          trip: new_trip,
+          recipient:
         )
 
         create(
-          :trip_recipient,
-          trip: new_trip,
-          recipient:,
+          :souvenir,
+          trip_recipient: old_trip_recipient,
           purchased: true,
-          souvenir_name: "新しいお土産"
+          name: "古いお土産"
+        )
+
+        create(
+          :souvenir,
+          trip_recipient: new_trip_recipient,
+          purchased: true,
+          name: "新しいお土産"
         )
 
         get recipient_path(recipient)
@@ -360,9 +371,25 @@ RSpec.describe "Recipients", type: :request do
         expect(response.body.index("新しい旅行")).to be < response.body.index("古い旅行")
       end
 
+      it "同じ旅行で購入した複数のお土産が表示される" do
+        trip = create(:trip, user:)
+        trip_recipient = create(:trip_recipient, trip:, recipient:)
+
+        create(:souvenir, trip_recipient:, purchased: true, name: "東京ばな奈")
+        create(:souvenir, trip_recipient:, purchased: true, name: "芝神明もち")
+        create(:souvenir, trip_recipient:, purchased: false, name: "クッキー")
+
+        get recipient_path(recipient)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("東京ばな奈", "芝神明もち")
+        expect(response.body).not_to include("クッキー")
+      end
+
       it "未購入のお土産は表示しない" do
         trip = create(:trip, user:)
-        create(:trip_recipient, trip:, recipient:, purchased: false, souvenir_name: "東京ばな奈")
+        trip_recipient = create(:trip_recipient, trip:, recipient:)
+        create(:souvenir, trip_recipient:, purchased: false, name: "東京ばな奈")
 
         get recipient_path(recipient)
 
@@ -371,7 +398,8 @@ RSpec.describe "Recipients", type: :request do
 
       it "品目名が空の履歴を表示しない" do
         trip = create(:trip, user:)
-        create(:trip_recipient, trip:, recipient:, purchased: true, souvenir_name: "")
+        trip_recipient = create(:trip_recipient, trip:, recipient:)
+        create(:souvenir, trip_recipient:, purchased: true, name: "")
 
         get recipient_path(recipient)
 
