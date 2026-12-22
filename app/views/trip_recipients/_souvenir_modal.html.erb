@@ -6,12 +6,12 @@
   >
   <div class="p-3 md:p-6">
     <h2 class="mb-3 text-lg font-medium">
-      <%= t("trips.show.recipients.souvenir.title") %>
+      <%= title %>
     </h2>
 
-    <%= form_with model: [trip_recipient.trip, trip_recipient], class: "flex items-center justify-between gap-2" do |f| %>
-      <%= f.label :souvenir_name, t("trips.show.recipients.souvenir.label"), class: "sr-only" %>
-      <%= f.text_field :souvenir_name, placeholder: t("trips.show.recipients.souvenir.placeholder"), class: "form-control flex-1 pl-2 py-2" %>
+    <%= form_with model: [trip_recipient.trip, trip_recipient, souvenir], class: "flex items-center justify-between gap-2" do |f| %>
+      <%= f.label :name, t("trips.show.recipients.souvenir.label"), class: "sr-only" %>
+      <%= f.text_field :name, required: true, placeholder: t("trips.show.recipients.souvenir.placeholder"), class: "form-control flex-1 pl-2 py-2" %>
 
       <%= f.submit t("trips.show.recipients.souvenir.submit"), class: "btn-primary" %>
     <% end %>

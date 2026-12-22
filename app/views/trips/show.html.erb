@@ -70,11 +70,12 @@
     </div>
 
     <%# 進捗バー %>
-    <% if @trip.total_count > 0 %>
-      <div id="trip_progress">
-        <%= render "progress", trip: @trip %>
-      </div>
-    <% end %>
+    <div id="trip_progress">
+      <% if @trip.total_count > 0 %>
+        <%= render "trips/progress", trip: @trip %>
+      <% end %>
+    </div>
+    
   </div>
 </div>
 

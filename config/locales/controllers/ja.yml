@@ -43,9 +43,11 @@ ja:
       success: タグを削除しました
   souvenirs:
     create:
+      require_input_name: お土産名を入力してください
       success: お土産を登録しました
       failure: お土産を登録できませんでした
     update:
+      require_input_name: お土産名を入力してください
       failure: お土産を更新できませんでした
     destroy:
       success: お土産を削除しました

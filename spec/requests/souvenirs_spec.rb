@@ -48,15 +48,15 @@ RSpec.describe "Souvenirs", type: :request do
         expect(response).to redirect_to(trip_path(trip))
       end
 
-      it "名前が未入力のお土産を登録できる" do
+      it "名前が未入力のお土産を登録できない" do
         expect {
           post trip_trip_recipient_souvenirs_path(trip, trip_recipient), params: {
-            souvenir: { purchased: false }
+            souvenir: { name: "" }
           }
-        }.to change(Souvenir, :count).by(1)
+        }.not_to change(Souvenir, :count)
 
-        expect(trip_recipient.souvenirs.last.name).to be_nil
         expect(response).to redirect_to trip_path(trip)
+        expect(flash[:alert]).to eq("お土産名を入力してください")
       end
 
       it "他のユーザーのお土産を登録できない" do
@@ -102,6 +102,17 @@ RSpec.describe "Souvenirs", type: :request do
         expect(response).to redirect_to trip_path(trip)
       end
 
+      it "お土産の名前を空欄に更新できない" do
+        expect {
+          patch trip_trip_recipient_souvenir_path(trip, trip_recipient, souvenir), params: {
+            souvenir: { name: "" }
+          }
+        }.not_to(change { souvenir.reload.name })
+
+        expect(response).to redirect_to(trip_path(trip))
+        expect(flash[:alert]).to eq("お土産名を入力してください")
+      end
+
       it "未購入から購入済みに更新できる" do
         expect {
           patch trip_trip_recipient_souvenir_path(trip, trip_recipient, souvenir), params: {
@@ -110,6 +121,23 @@ RSpec.describe "Souvenirs", type: :request do
         }.to change { souvenir.reload.purchased }.from(false).to(true)
 
         expect(response).to redirect_to(trip_path(trip))
+      end
+
+      context "名前未設定のお土産の場合" do
+        let!(:souvenir) do
+          create(:souvenir, trip_recipient:, name: nil, purchased: false)
+        end
+
+        it "購入チェックできる" do
+          expect {
+            patch trip_trip_recipient_souvenir_path(trip, trip_recipient, souvenir), params: {
+              souvenir: { purchased: true }
+            }
+          }.to change { souvenir.reload.purchased }.from(false).to(true)
+
+          expect(souvenir.reload.name).to be_nil
+          expect(response).to redirect_to(trip_path(trip))
+        end
       end
 
       context "購入済みのお土産の場合" do

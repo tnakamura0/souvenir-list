@@ -16,6 +16,6 @@ class TodayController < ApplicationController
         @today_trips.first
       end
 
-    @trip_recipients = @trip&.trip_recipients&.includes(recipient: :tags)
+    @trip_recipients = @trip&.trip_recipients&.includes([ :souvenirs, recipient: :tags ])
   end
 end
