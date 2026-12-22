@@ -19,7 +19,8 @@ RSpec.describe "今日の旅行", type: :system do
       )
     }
     let(:recipient) { create(:recipient, user:) }
-    let!(:trip_recipient) { create(:trip_recipient, trip: today_trip, recipient:, purchased: false) }
+    let!(:trip_recipient) { create(:trip_recipient, trip: today_trip, recipient:) }
+    let!(:souvenir) { create(:souvenir, trip_recipient:, purchased: false) }
 
     before do
       login_as(user)

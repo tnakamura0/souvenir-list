@@ -107,7 +107,7 @@ RSpec.describe "Souvenirs", type: :request do
           patch trip_trip_recipient_souvenir_path(trip, trip_recipient, souvenir), params: {
             souvenir: { name: "" }
           }
-        }.not_to change { souvenir.reload.name }
+        }.not_to(change { souvenir.reload.name })
 
         expect(response).to redirect_to(trip_path(trip))
         expect(flash[:alert]).to eq("お土産名を入力してください")

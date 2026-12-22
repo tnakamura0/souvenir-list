@@ -1,4 +1,4 @@
-require 'rails_helper'
+require "rails_helper"
 
 RSpec.describe Trip, type: :model do
   describe "バリデーション" do
@@ -88,13 +88,15 @@ RSpec.describe Trip, type: :model do
 
   describe "#total_count" do
     let(:trip) { create(:trip) }
+    let(:recipient) { create(:recipient) }
+    let(:trip_recipient) { create(:trip_recipient, trip:, recipient:) }
 
     context "相手が追加されている場合" do
       before do
-        create_list(:trip_recipient, 3, trip:)
+        create_list(:souvenir, 3, trip_recipient:)
       end
 
-      it "追加されている相手の件数を返す" do
+      it "追加されているお土産の件数を返す" do
         expect(trip.total_count).to eq(3)
       end
     end
@@ -108,19 +110,23 @@ RSpec.describe Trip, type: :model do
 
   describe "#purchased_count" do
     let(:trip) { create(:trip) }
+    let(:recipient) { create(:recipient) }
+    let(:trip_recipient) { create(:trip_recipient, trip:, recipient:) }
 
     before do
-      create_list(:trip_recipient, 2, trip:, purchased: true)
-      create(:trip_recipient, trip:, purchased: false)
+      create_list(:souvenir, 2, trip_recipient:, purchased: true)
+      create(:souvenir, trip_recipient:, purchased: false)
     end
 
-    it "購入済みの相手の件数を返す" do
+    it "購入済みのお土産の件数を返す" do
       expect(trip.purchased_count).to eq(2)
     end
   end
 
   describe "#progress_percentage" do
     let(:trip) { create(:trip) }
+    let(:recipient) { create(:recipient) }
+    let(:trip_recipient) { create(:trip_recipient, trip:, recipient:) }
 
     context "相手が追加されていない場合" do
       it "0を返す" do
@@ -128,9 +134,9 @@ RSpec.describe Trip, type: :model do
       end
     end
 
-    context "購入済みの相手がいない場合" do
+    context "購入済みのお土産がない場合" do
       before do
-        create_list(:trip_recipient, 3, trip:, purchased: false)
+        create_list(:souvenir, 3, trip_recipient:, purchased: false)
       end
 
       it "0を返す" do
@@ -140,8 +146,8 @@ RSpec.describe Trip, type: :model do
 
     context "一部の相手が購入済みの場合" do
       before do
-        create(:trip_recipient, trip:, purchased: true)
-        create_list(:trip_recipient, 2, trip:, purchased: false)
+        create(:souvenir, trip_recipient:, purchased: true)
+        create_list(:souvenir, 2, trip_recipient:, purchased: false)
       end
 
       it "購入済み件数の割合を四捨五入して返す" do
@@ -149,9 +155,9 @@ RSpec.describe Trip, type: :model do
       end
     end
 
-    context "すべての相手が購入済みの場合" do
+    context "すべてのお土産が購入済みの場合" do
       before do
-        create_list(:trip_recipient, 3, trip:, purchased: true)
+        create_list(:souvenir, 3, trip_recipient:, purchased: true)
       end
 
       it "100を返す" do
