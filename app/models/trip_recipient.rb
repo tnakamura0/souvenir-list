@@ -1,4 +1,6 @@
 class TripRecipient < ApplicationRecord
+  self.ignored_columns += %w[souvenir_name purchased]
+
   belongs_to :trip
   belongs_to :recipient
 
