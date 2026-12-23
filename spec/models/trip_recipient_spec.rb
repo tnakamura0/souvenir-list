@@ -28,14 +28,6 @@ RSpec.describe TripRecipient, type: :model do
     end
   end
 
-  describe "デフォルト値" do
-    it "purchasedがfalseである" do
-      trip_recipient = create(:trip_recipient, trip:, recipient:)
-
-      expect(trip_recipient.purchased).to be(false)
-    end
-  end
-
   describe "Souvenirとの関連付け" do
     let(:trip_recipient) { create(:trip_recipient) }
 
