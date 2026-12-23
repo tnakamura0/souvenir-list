@@ -107,39 +107,52 @@ RSpec.describe "TripRecipients", type: :request do
         login_as(user)
       end
 
-      context "有効なパラメーターの場合" do
-        it "選択した相手を旅行へ追加する" do
+      context "相手を一人選択した場合" do
+        it "選択した相手を旅行へ追加して、初期状態のお土産が1つ生成される" do
           recipient = create(:recipient, user:)
 
           expect {
             post trip_trip_recipients_path(trip), params: {
               recipient_ids: [ recipient.id ]
             }
-          }.to change(TripRecipient, :count).by(1)
+          }.to change(TripRecipient, :count).by(1).and change(Souvenir, :count).by(1)
+
+          trip_recipient = trip.trip_recipients.find_by!(recipient:)
+          souvenir = trip_recipient.souvenirs.last
 
           expect(trip.reload.recipients).to include(recipient)
           expect(response).to redirect_to(trip_path(trip))
           expect(flash[:notice]).to eq("相手を旅行へ追加しました")
+          expect(souvenir.name).to be_nil
+          expect(souvenir.purchased).to be false
         end
+      end
 
-        it "複数の相手を旅行へ追加する" do
+      context "複数の相手を選択した場合" do
+        it "複数の相手を旅行へ追加して、それぞれにお土産が生成される" do
           recipients = create_list(:recipient, 2, user:)
 
           expect {
             post trip_trip_recipients_path(trip), params: {
               recipient_ids: recipients.map(&:id)
             }
-          }.to change(TripRecipient, :count).by(2)
+          }.to change(TripRecipient, :count).by(2).and change(Souvenir, :count).by(2)
 
           expect(trip.reload.recipients).to match_array(recipients)
+
+          trip.trip_recipients.includes(:souvenirs).each do |trip_recipient|
+            expect(trip_recipient.souvenirs.length).to eq(1)
+            expect(trip_recipient.souvenirs.first.name).to be_nil
+            expect(trip_recipient.souvenirs.first.purchased).to be false
+          end
         end
       end
 
       context "相手を選択していない場合" do
-        it "旅行へ相手を追加せずに相手追加画面へ戻る" do
+        it "旅行へ相手とお土産を追加せずに相手追加画面へ戻る" do
           expect {
             post trip_trip_recipients_path(trip)
-          }.not_to change(TripRecipient, :count)
+          }.not_to(change { [ TripRecipient.count, Souvenir.count ] })
 
           expect(response).to redirect_to(new_trip_trip_recipient_path(trip))
           expect(flash[:alert]).to eq("相手を選択してください")
@@ -147,14 +160,14 @@ RSpec.describe "TripRecipients", type: :request do
       end
 
       context "他のユーザーの相手を指定した場合" do
-        it "旅行へ相手を追加せず相手追加画面へ戻る" do
-          other_recipient = create(:recipient, user: other_user)
+        let(:other_recipient) { create(:recipient, user: other_user) }
 
+        it "旅行へ相手とお土産を追加せず相手追加画面へ戻る" do
           expect {
             post trip_trip_recipients_path(trip), params: {
               recipient_ids: [ other_recipient.id ]
             }
-          }.not_to change(TripRecipient, :count)
+          }.not_to(change { [ TripRecipient.count, Souvenir.count ] })
 
           expect(response).to redirect_to(new_trip_trip_recipient_path(trip))
           expect(flash[:alert]).to eq("追加できない相手が含まれています")
@@ -177,144 +190,48 @@ RSpec.describe "TripRecipients", type: :request do
       end
 
       context "既に追加済みの相手を指定した場合" do
-        it "中間レコードが重複して作成されない" do
-          recipient = create(:recipient, user:)
-          create(:trip_recipient, trip:, recipient:)
+        let(:recipient) { create(:recipient, user:) }
+        let!(:trip_recipient) { create(:trip_recipient, trip:, recipient:) }
 
+        it "中間レコードが重複して作成されない" do
           expect {
             post trip_trip_recipients_path(trip), params: {
               recipient_ids: [ recipient.id ]
             }
           }.not_to change(TripRecipient, :count)
         end
+
+        it "お土産が重複して作成されない" do
+          create(:souvenir, trip_recipient:)
+
+          expect {
+            post trip_trip_recipients_path(trip), params: {
+              recipient_ids: [ recipient.id ]
+            }
+          }.not_to change(Souvenir, :count)
+        end
       end
     end
 
     context "ログインしていない場合" do
-      let(:trip) { create(:trip) }
+      let(:user) { create(:user) }
+      let(:trip) { create(:trip, user:) }
+      let(:recipient) { create(:recipient, user:) }
 
       it "ログイン画面へリダイレクトする" do
-        recipient = create(:recipient)
-
         post trip_trip_recipients_path(trip), params: {
           recipient_ids: [ recipient.id ]
         }
 
         expect(response).to redirect_to(login_path)
       end
-    end
-  end
 
-  describe "PATCH /trips/:trip_id/trip_recipients/:id" do
-    let(:user) { create(:user) }
-    let(:trip) { create(:trip, user:) }
-    let(:recipient) { create(:recipient, user:) }
-    let(:trip_recipient) { create(:trip_recipient, trip:, recipient:) }
-
-    context "ログインしている場合" do
-      before do
-        login_as(user)
-      end
-
-      context "未購入の場合" do
-        it "購入済みに変更する" do
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              purchased: true
-            }
-          }
-
-          expect(trip_recipient.reload).to be_purchased
-        end
-
-        it "旅行詳細画面へリダイレクトする" do
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              purchased: true
-            }
-          }
-
-          expect(response).to redirect_to(trip_path(trip))
-        end
-
-        it "Turbo Streamの形式で進捗バーを含んだレスポンスが返る" do
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              purchased: true
-            }
-          }, as: :turbo_stream
-
-          expect(response.media_type).to eq(Mime[:turbo_stream])
-          expect(response.body).to include("trip_progress")
-        end
-      end
-
-      context "購入済みの場合" do
-        before do
-          trip_recipient.update!(purchased: true)
-        end
-
-        it "未購入に変更する" do
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              purchased: false
-            }
-          }
-
-          expect(trip_recipient.reload).not_to be_purchased
-        end
-      end
-
-      context "他のユーザーの旅行の場合" do
-        let(:other_user) { create(:user) }
-        let(:other_trip) { create(:trip, user: other_user) }
-        let(:other_recipient) { create(:recipient, user: other_user) }
-        let(:other_trip_recipient) { create(:trip_recipient, trip: other_trip, recipient: other_recipient, purchased: false) }
-
-        it "購入状況を変更できない" do
-          patch trip_trip_recipient_path(other_trip, other_trip_recipient), params: {
-            trip_recipient: {
-              purchased: true
-            }
-          }
-
-          expect(response).to have_http_status(:not_found)
-          expect(other_trip_recipient.reload).not_to be_purchased
-        end
-      end
-
-      context "お土産品目を更新する場合" do
-        it "品目名を更新する" do
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              souvenir_name: "東京ばな奈"
-            }
-          }
-
-          expect(trip_recipient.reload.souvenir_name).to eq("東京ばな奈")
-        end
-
-        it "旅行詳細画面へリダイレクトする" do
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              souvenir_name: "東京ばな奈"
-            }
-          }
-
-          expect(response).to redirect_to(trip_path(trip))
-        end
-      end
-    end
-
-    context "ログインしていない場合" do
-      it "購入状況を変更できず、ログイン画面へリダイレクトする" do
+      it "お土産が生成されない" do
         expect {
-          patch trip_trip_recipient_path(trip, trip_recipient), params: {
-            trip_recipient: {
-              purchased: true
-            }
+          post trip_trip_recipients_path(trip), params: {
+            recipient_ids: [ recipient.id ]
           }
-        }.not_to(change { trip_recipient.reload.purchased })
+        }.not_to change(Souvenir, :count)
 
         expect(response).to redirect_to(login_path)
       end

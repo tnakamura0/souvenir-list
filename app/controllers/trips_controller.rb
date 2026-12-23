@@ -19,7 +19,7 @@ class TripsController < ApplicationController
 
   def show
     @trip = current_user.trips.find(params[:id])
-    @trip_recipients = @trip.trip_recipients.includes(recipient: :tags)
+    @trip_recipients = @trip.trip_recipients.includes([ :souvenirs, recipient: :tags ])
   end
 
   def edit

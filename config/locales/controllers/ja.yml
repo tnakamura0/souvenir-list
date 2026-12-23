@@ -28,8 +28,6 @@ ja:
       empty: 相手を選択してください
       invalid: 追加できない相手が含まれています
       success: 相手を旅行へ追加しました
-    update:
-      success: 購入状況を切り替えました
     destroy:
       success: 相手を外しました
   tags:
@@ -41,3 +39,14 @@ ja:
       failure: タグを更新できませんでした
     destroy:
       success: タグを削除しました
+  souvenirs:
+    create:
+      require_input_name: お土産名を入力してください
+      success: お土産を登録しました
+      failure: お土産を登録できませんでした
+    update:
+      require_input_name: お土産名を入力してください
+      failure: お土産を更新できませんでした
+    destroy:
+      success: お土産を削除しました
+      failure: お土産を削除できませんでした

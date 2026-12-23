@@ -9,6 +9,8 @@ class Recipient < ApplicationRecord
   has_many :recipient_tags, dependent: :destroy
   has_many :tags, through: :recipient_tags
 
+  has_many :souvenirs, through: :trip_recipients
+
   before_validation :set_people_count_for_individual
 
   enum :kind,

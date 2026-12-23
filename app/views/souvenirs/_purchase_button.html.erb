@@ -1,0 +1,26 @@
+<%= button_to trip_trip_recipient_souvenir_path(
+                trip_recipient.trip, trip_recipient, souvenir
+              ),
+              method: :patch,
+              params: {
+                souvenir: {
+                  purchased: !souvenir.purchased?
+                }
+              },
+              class: class_names(
+                "inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm transition-colors",
+                {
+                  "text-primary" => souvenir.purchased?,
+                  "text-text-secondary hover:text-primary" => !souvenir.purchased?
+                }
+              ) do %>
+  <span class="material-symbols-rounded text-[20px]!">
+    <%= souvenir.purchased? ? "check_circle" : "radio_button_unchecked" %>
+  </span>
+
+  <span>
+    <%= souvenir.purchased? ?
+          t("trips.show.recipients.purchased") :
+          t("trips.show.recipients.not_purchased") %>
+  </span>
+<% end %>

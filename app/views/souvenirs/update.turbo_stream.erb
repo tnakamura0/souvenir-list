@@ -1,7 +1,7 @@
 <%= turbo_stream.replace @trip_recipient %>
 
-<%= turbo_stream.replace "trip_progress" do %>
-  <div id="trip_progress">
+<%= turbo_stream.update "trip_progress" do %>
+  <% if @trip.total_count > 0 %>
     <%= render "trips/progress", trip: @trip %>
-  </div>
+  <% end %>
 <% end %>

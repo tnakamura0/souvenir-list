@@ -3,6 +3,7 @@ class Trip < ApplicationRecord
 
   has_many :trip_recipients, dependent: :destroy
   has_many :recipients, through: :trip_recipients
+  has_many :souvenirs, through: :trip_recipients
 
   validates :name, presence: true
   validates :destination, presence: true
@@ -17,17 +18,17 @@ class Trip < ApplicationRecord
             if: -> { departure_date.present? && return_date.present? }
 
   def total_count
-    trip_recipients.count
+    souvenirs.count
   end
 
   def purchased_count
-    trip_recipients.where(purchased: true).count
+    souvenirs.where(purchased: true).count
   end
 
   def progress_percentage
     total = total_count
     return 0 if total.zero?
 
-    (purchased_count.to_f / total * 100).round
+    (purchased_count.to_f / total * 100).floor
   end
 end
